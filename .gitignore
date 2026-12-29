@@ -28,3 +28,6 @@ upgrade_am_*.py
 
 # ekspor duplikat
 README-OTAK-export.txt
+
+# catatan internal (tidak dipublikasikan)
+README-OTAK.md
