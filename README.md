@@ -1,5 +1,7 @@
 # agent-memory
 
+[![tests](https://github.com/ferdinandtezy-dot/agent-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/ferdinandtezy-dot/agent-memory/actions/workflows/tests.yml)
+
 A shared persistent memory for multiple AI agents running on the same host. It is a single SQLite database with FTS5 full-text search: no daemon, no network service, and no third-party dependencies.
 
 AI agents normally forget everything between sessions. `am` gives them memory that survives both sessions and agents: one place to keep lessons learned, decisions, file paths, verified figures, and procedures that are known to work.
@@ -30,6 +32,13 @@ python3 memory.py stats
 ```
 
 The database is created automatically on first use.
+
+Optional: install it as a command.
+
+```bash
+pip install .
+am-memory --help
+```
 
 ## Access model
 
@@ -72,11 +81,14 @@ Consequently, knowledge meant for everyone belongs in `global` or a project name
 ## Testing
 
 ```bash
-python3 test_seq.py                  # version sequence and cache consistency
-python3 test_recall.py               # recall and relevance
-python3 test_provider_isolated.py    # provider isolation (uses a copy of the database)
-env -u HERMES_SESSION_PROFILE -u HERMES_HOME python3 test_cross_agent.py
+python3 test_core.py                  # core store/search/update/delete (standalone, no Hermes)
+python3 test_cross_agent.py          # isolation and shared global (standalone)
+python3 test_seq.py                  # version sequence and cache consistency (Hermes provider)
+python3 test_recall.py               # recall and relevance (Hermes provider)
+python3 test_provider_isolated.py    # provider isolation (Hermes provider, uses a copy of the database)
 ```
+
+The last three tests exercise the Hermes memory provider and need a Hermes installation (`HERMES_AGENT_DIR`, `HERMES_HOME`). The first two run anywhere. Continuous integration runs the standalone ones on every push.
 
 `test_cross_agent.py` must run in a clean environment. If `HERMES_SESSION_PROFILE` is inherited, the identity of the subprocess agents becomes inconsistent and the test reports false failures.
 
