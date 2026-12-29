@@ -6,10 +6,10 @@ salinan sekali-pakai di bawah TMPDIR.
 """
 import os, shutil, sqlite3, sys, time, tempfile
 
-sys.path.insert(0, "/root/.hermes/hermes-agent")
+sys.path.insert(0, os.environ.get("HERMES_AGENT_DIR", os.path.expanduser("~/.hermes/hermes-agent")))
 from agent.agent_init_memory_provider import resolve_memory_provider
 
-REAL = "/root/agent-memory/data/memory.db"
+REAL = os.path.join(os.environ.get("AGENT_MEMORY_DIR", os.path.expanduser("~/agent-memory/data")), "memory.db")
 TMP = tempfile.mkdtemp(prefix="amtest-")
 TEST_DB = os.path.join(TMP, "memory.db")
 shutil.copy(REAL, TEST_DB)
@@ -18,7 +18,7 @@ os.environ["AGENT_MEMORY_DIR"] = TMP
 os.environ["AGENT_NAME"] = "hermes"
 
 p = resolve_memory_provider("agentmemory")
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 assert str(p._db) == TEST_DB, f"BAHAYA: provider menunjuk DB lain: {p._db}"
 
 ok = []
@@ -57,12 +57,12 @@ c.execute("""CREATE TABLE memories (
     project TEXT DEFAULT 'global', agent_id TEXT, tags TEXT DEFAULT '', importance INTEGER DEFAULT 3,
     created_at TEXT, updated_at TEXT, access_count INTEGER DEFAULT 0, last_accessed TEXT)""")
 c.commit(); c.close()
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 c = sqlite3.connect(TEST_DB)
 back = c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name LIKE '_amseq%'").fetchone()[0]
 c.close()
 chk("H trigger di-recreate otomatis saat init (=3)", back == 3)
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 v0 = p._data_version()
 write("INSERT INTO memories (type,content,project,agent_id,tags,importance,created_at,updated_at) VALUES('semantic','POST-REBUILD','global','x','',3,'2026','2026')")
 chk("H2 counter naik setelah rebuild", p._data_version() != v0)
@@ -74,8 +74,8 @@ chk("I cache tanpa seq -> tidak disajikan", not p.prefetch("x"))
 
 print()
 print("=== RANTAI BACA: tulis -> FTS -> recall (bug snippet) ===")
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
-p._write("ZEESHAN-QA: 9Router port 20128, farm /root/farm-harbor.", "global", 4)
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
+p._write("ZEESHAN-QA: sample fact for the isolation test.", "global", 4)
 p._cache = ""
 blk, _ = p._search_versioned("ZEESHAN-QA 9Router farm")
 chk("J recall FTS mengembalikan teks (bukan kosong)", "ZEESHAN-QA" in blk)

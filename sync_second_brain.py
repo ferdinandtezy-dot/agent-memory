@@ -43,12 +43,34 @@ STOPWORDS = frozenset({
     "false", "none", "null", "json", "file", "mode", "data",
 })
 
-TOPIC_RULES = [
-    ("9Router, TokenHarbor & Proxy", ("9router", "tokenharbor", "thb", "tokenjuice", "waroeng", "warp", "farm", "proxy", "20128", "bridge")),
-    ("Hermes & AgentMemory", ("hermes", "agentmemory", "memory.db", "memori", "agentpintar", "belajarpakeai", "agentic-ai", "_amseq", "opencode", "agy")),
-    ("Duitku, Downgo & Web Apps", ("duitku", "downgo", "dwongo", "kasir", "modelspeed", "nip.io", "webview", "nginx", "ssl")),
-    ("VPS, System & Infra", ("vps", "upcloud", "node", "sqlite", "pm2", "systemd", "cron", "ssh", "backup", "docker", "ipv6")),
-]
+def _load_topic_rules():
+    """Topic categories used to group notes in the vault map.
+
+    Override with AM_TOPIC_RULES (JSON) or a JSON file at
+    $AM_TOPIC_RULES_FILE (default ~/.config/am/topic-rules.json).
+    Format: [["Category name", ["keyword", ...]], ...]
+    """
+    import json
+
+    raw = os.environ.get("AM_TOPIC_RULES")
+    path = Path(os.environ.get("AM_TOPIC_RULES_FILE")
+                or os.path.expanduser("~/.config/am/topic-rules.json"))
+    if not raw and path.is_file():
+        raw = path.read_text()
+    if raw:
+        try:
+            data = json.loads(raw)
+            return [(str(name), tuple(str(k).lower() for k in kws)) for name, kws in data]
+        except Exception:
+            pass
+    return [
+        ("Agents & Memory", ("agent", "memory", "mcp", "prompt", "model", "skill")),
+        ("Web Apps & APIs", ("api", "web", "http", "nginx", "ssl", "database", "sqlite")),
+        ("Infrastructure & Ops", ("server", "systemd", "cron", "ssh", "backup", "docker", "proxy")),
+    ]
+
+
+TOPIC_RULES = _load_topic_rules()
 
 
 def _slug(content: str, max_len: int = 44) -> str:
@@ -331,13 +353,13 @@ def export_vault(db_path: Path, vault_dir: Path) -> int:
         f"Total memori tersinkron: **{len(notes)}** catatan.",
         "",
         "## Peta Utama (MOC)",
-        "- [[MOC_Topics|Peta Topik]] — 9Router, TokenHarbor, Hermes, Duitku, VPS",
-        "- [[MOC_Agents|Peta Agent]] — catatan dari `belajarpakeai`, `agentpintar`, `agentic-ai`, `hermes`, `opencode`, `obsidian`",
-        "- [[MOC_Recent|Catatan Terbaru]] — 30 pembaruan terakhir",
+        "- [[MOC_Topics|Topic Map]] - every topic with at least one note",
+        "- [[MOC_Agents|Agent Map]] - notes grouped by the agent that wrote them",
+        "- [[MOC_Recent|Recent Notes]] - the 30 latest updates",
         "",
-        "## Cara Pakai Dua Arah",
-        "- **Agent → HP:** setiap memori baru dari Hermes / OpenCode otomatis muncul di folder `memories/` beserta tautan `[[Related]]` untuk Graph View.",
-        "- **HP → Agent:** buat atau edit catatan Markdown di folder `notes/` di Obsidian HP, lalu sync — sistem otomatis memasukkannya ke database `am` agar terbaca oleh Hermes & OpenCode.",
+        "## Two-way Use",
+        "- **Agent to phone:** every new memory appears in `memories/` with `[[Related]]` links for Graph View.",
+        "- **Phone to agent:** edit a note in `notes/` from Obsidian, then sync - it is imported into the `am` database.",
         "",
     ]
     if user_notes:

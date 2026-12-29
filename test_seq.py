@@ -1,14 +1,14 @@
 import os, shutil, sys, tempfile, time, sqlite3 as s3
-sys.path.insert(0, "/root/.hermes/hermes-agent")
+sys.path.insert(0, os.environ.get("HERMES_AGENT_DIR", os.path.expanduser("~/.hermes/hermes-agent")))
 from agent.agent_init_memory_provider import resolve_memory_provider
 
-REAL = "/root/agent-memory/data/memory.db"
+REAL = os.path.join(os.environ.get("AGENT_MEMORY_DIR", os.path.expanduser("~/agent-memory/data")), "memory.db")
 TMP = tempfile.mkdtemp(prefix="amseq-")
 DB = os.path.join(TMP, "memory.db")
 shutil.copy(REAL, DB)
 os.environ["AGENT_MEMORY_DIR"] = TMP
 p = resolve_memory_provider("agentmemory")
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 assert str(p._db) == DB, f"Refusing to run destructive test on {p._db}"
 
 ok = []
@@ -50,21 +50,21 @@ c.execute("""CREATE TABLE memories (
     created_at TEXT, updated_at TEXT, access_count INTEGER DEFAULT 0, last_accessed TEXT)""")
 c.commit(); c.close()
 print("  setelah rebuild tanpa trigger, tersisa:", n)
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")  # provider init -> harus recreate
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))  # provider init -> harus recreate
 c = s3.connect(DB)
 back = c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name LIKE '_amseq%'").fetchone()[0]
 c.close()
 chk("H trigger di-recreate otomatis saat init (=3)", back == 3)
 print("  trigger sekarang:", back)
 # dan counter-nya benar-benar berfungsi lagi
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 v0 = p._data_version()
 c = s3.connect(DB); c.execute("INSERT INTO memories (type,content,project,agent_id,tags,importance,created_at,updated_at) VALUES('semantic','POST-REBUILD','global','x','',3,'2026','2026')"); c.commit(); c.close()
 chk("H2 counter naik setelah rebuild", p._data_version() != v0)
 
 print()
 print("=== LUBANG 2: seq tak terbaca -> cache ditolak, bukan disajikan ===")
-p.initialize("s", hermes_home="/root/.hermes/profiles/agentpintar")
+p.initialize("s", hermes_home=os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")))
 p._cache = "block palsu"; p._cache_at = time.monotonic(); p._cache_seq = None
 chk("I cache tanpa seq -> tidak disajikan", not p.prefetch("x"))
 
