@@ -1,7 +1,5 @@
 # agent-memory
 
-[![tests](https://github.com/ferdinandtezy-dot/agent-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/ferdinandtezy-dot/agent-memory/actions/workflows/tests.yml)
-
 A shared persistent memory for multiple AI agents running on the same host. It is a single SQLite database with FTS5 full-text search: no daemon, no network service, and no third-party dependencies.
 
 AI agents normally forget everything between sessions. `am` gives them memory that survives both sessions and agents: one place to keep lessons learned, decisions, file paths, verified figures, and procedures that are known to work.
