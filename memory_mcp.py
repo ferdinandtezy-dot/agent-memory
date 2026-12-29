@@ -125,13 +125,13 @@ def _resolve_vault_dir(db_path: Optional[Path] = None) -> Optional[Path]:
     """Resolve the Second Brain vault path safely for the active database."""
     if mem.VAULT.is_active and mem.VAULT.vault_path is not None:
         vault_dir = mem.VAULT.vault_path
-        # Guard against passing the WebDAV root (/root/second-brain) instead of /Hermes
-        if vault_dir.resolve() == Path("/root/second-brain").resolve() and (vault_dir / "Hermes").is_dir():
+        # Guard against passing the WebDAV root instead of its /Hermes subfolder
+        if vault_dir.name != "Hermes" and (vault_dir / "Hermes").is_dir():
             return vault_dir / "Hermes"
         return vault_dir
     target_db = (db_path or mem.DB_PATH).resolve()
-    live_db = Path("/root/agent-memory/data/memory.db").resolve()
-    default_vault = Path("/root/second-brain/Hermes")
+    live_db = mem.DB_PATH.resolve()
+    default_vault = sync_second_brain.DEFAULT_VAULT
     if target_db == live_db and default_vault.is_dir():
         return default_vault
     return None
@@ -456,7 +456,7 @@ async def memory_export(
 async def memory_sync_to_vault(ctx: Context = None) -> str:
     """Export all memories as Markdown files to the Obsidian vault.
 
-    Uses OBSIDIAN_VAULT if set, otherwise falls back to /root/second-brain/Hermes,
+    Uses OBSIDIAN_VAULT if set, otherwise falls back to ~/second-brain/Hermes (or $OBSIDIAN_VAULT),
     preserving [[Related]] wikilinks and MOC index files.
 
     Returns:
@@ -495,7 +495,7 @@ async def memory_sync_from_vault(ctx: Context = None) -> str:
     """Import new Markdown files from Obsidian vault into the database.
 
     Imports user notes from <vault>/notes/ (and refreshes MOCs/wikilinks when
-    new notes are added). Uses OBSIDIAN_VAULT or /root/second-brain/Hermes.
+    new notes are added). Uses OBSIDIAN_VAULT or ~/second-brain/Hermes.
 
     Returns:
         JSON with import count.

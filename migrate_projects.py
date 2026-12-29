@@ -14,11 +14,12 @@ Idempotent: rows already migrated (project has no 'agent.' prefix) are left
 untouched.  Writes a timestamped backup of the DB first.
 
 Usage:
-    python3 migrate_projects.py [--dir /root/agent-memory/data] [--dry-run]
+    python3 migrate_projects.py [--dir ~/agent-memory/data] [--dry-run]
 """
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sqlite3
 from datetime import datetime
@@ -68,7 +69,7 @@ def migrate(db_path: Path, dry_run: bool = False) -> int:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="/root/agent-memory/data")
+    ap.add_argument("--dir", default=os.environ.get("AGENT_MEMORY_DIR") or os.path.expanduser("~/agent-memory/data"))
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     migrate(Path(a.dir) / "memory.db", a.dry_run)

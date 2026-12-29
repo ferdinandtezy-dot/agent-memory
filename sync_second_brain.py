@@ -13,7 +13,7 @@ Features:
     (stamping `am_id` into frontmatter so they are never imported twice).
 
 Usage:
-  python3 /root/agent-memory/sync_second_brain.py [--vault /root/second-brain] [--import-only | --export-only]
+  python3 sync_second_brain.py [--vault ~/second-brain] [--import-only | --export-only]
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from pathlib import Path
 
 AM_DIR = Path(__file__).resolve().parent
 DEFAULT_DB = Path(os.environ.get("AGENT_MEMORY_DIR") or (AM_DIR / "data")) / "memory.db"
-DEFAULT_VAULT = Path(os.environ.get("OBSIDIAN_VAULT") or "/root/second-brain/Hermes")
+DEFAULT_VAULT = Path(os.environ.get("OBSIDIAN_VAULT") or os.path.expanduser("~/second-brain/Hermes"))
 
 STOPWORDS = frozenset({
     "yang", "dan", "di", "ke", "dari", "ini", "itu", "ada", "apa", "aja",
