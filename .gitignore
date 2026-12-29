@@ -1,0 +1,30 @@
+# ── data & kredensial lokal (JANGAN di-commit) ──
+data/
+backup/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+.brain-webdav-pass
+*.env
+.env*
+am_export_*.txt
+
+# ── python ──
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ── one-off skrip lokal ──
+upgrade_am_*.py
+
+# ── editor / os ──
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# ekspor duplikat
+README-OTAK-export.txt
