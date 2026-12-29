@@ -1,4 +1,4 @@
-# am - agent-memory
+# agent-memory
 
 A shared persistent memory for multiple AI agents running on the same host. It is a single SQLite database with FTS5 full-text search: no daemon, no network service, and no third-party dependencies.
 
